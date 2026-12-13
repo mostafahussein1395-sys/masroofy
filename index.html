@@ -25,17 +25,60 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
   <style>
+    :root {
+      --brand-primary: #059669;
+      --brand-dark: #064e3b;
+      --surface-bg: #f8fafc;
+    }
+    html { scroll-behavior: smooth; }
     body {
       font-family: 'Cairo', sans-serif;
-      background-color: #f1f5f9;
+      background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
       color: #0f172a;
       -webkit-tap-highlight-color: transparent;
+      -webkit-font-smoothing: antialiased;
     }
     .tab-panel { display: none; }
-    .tab-panel.active { display: block; animation: slideUp 0.2s ease-out; }
+    .tab-panel.active { display: block; animation: slideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1); }
     @keyframes slideUp {
-      from { opacity: 0; transform: translateY(8px); }
+      from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
+    }
+    button, input, select {
+      transition: all 0.18s ease;
+    }
+    button:active { transform: scale(0.98); }
+    /* تحسين الظلال والبطاقات */
+    .shadow-2xs { box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.04), 0 1px 2px -1px rgba(15, 23, 42, 0.03); }
+    .shadow-xs { box-shadow: 0 2px 6px -1px rgba(15, 23, 42, 0.06); }
+    .backdrop-blur-xs { backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+
+    /* وضع الخصوصية (Privacy Eye Mode) */
+    body.privacy-mode .sensitive-num {
+      filter: blur(7px);
+      user-select: none;
+      pointer-events: none;
+      transition: filter 0.2s ease;
+    }
+    body.privacy-mode canvas {
+      filter: blur(6px);
+      transition: filter 0.2s ease;
+    }
+
+    /* تنسيق الطباعة للتقرير الشهري PDF */
+    @media print {
+      body * { visibility: hidden !important; }
+      #pdfPrintArea, #pdfPrintArea * { visibility: visible !important; }
+      #pdfPrintArea {
+        position: absolute !important;
+        inset: 0 !important;
+        width: 100% !important;
+        background: #ffffff !important;
+        padding: 20px !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+      }
+      .no-print { display: none !important; }
     }
   </style>
 </head>
@@ -64,7 +107,12 @@
             class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold text-left" />
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">كلمة المرور</label>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-xs font-bold text-slate-700">كلمة المرور</label>
+            <button type="button" id="btnForgotPassword" onclick="handleForgotPassword()" class="text-[11px] font-extrabold text-emerald-700 hover:text-emerald-800 hover:underline">
+              نسيت كلمة المرور؟
+            </button>
+          </div>
           <input type="password" id="authPassword" required minlength="6" placeholder="••••••••" dir="ltr"
             class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold text-left" />
         </div>
@@ -116,6 +164,18 @@
       </div>
 
       <div class="flex items-center gap-2 flex-wrap">
+        <button type="button" id="privacyToggleBtn" onclick="togglePrivacyMode()" title="إخفاء / إظهار الأرقام"
+          class="bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-extrabold text-slate-700 flex items-center gap-1.5">
+          <i data-lucide="eye" id="privacyEyeIcon" class="w-4 h-4 text-slate-700"></i>
+          <span class="hidden sm:inline" id="privacyToggleLabel">إخفاء</span>
+        </button>
+
+        <button type="button" onclick="openMonthlyPdfModal()" title="تقرير شهري PDF"
+          class="bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-xl px-2.5 py-1.5 text-xs font-extrabold text-indigo-800 flex items-center gap-1.5">
+          <i data-lucide="file-text" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">تقرير PDF</span>
+        </button>
+
         <input type="month" id="monthSelector" onchange="handleMonthChange(this.value)"
           class="bg-slate-100 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-extrabold text-slate-800" />
 
@@ -252,6 +312,17 @@
         <div id="dashAssetsSummaryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
       </div>
 
+      <!-- بطاقة المقارنة الذكية بين الشهور (Smart Insights) -->
+      <div id="smartInsightsCard" class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-black text-slate-900 flex items-center gap-2">
+            <i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i> تحليلات ذكية ومقارنة بالشهر السابق
+          </h3>
+          <span class="text-[11px] font-bold text-slate-400" id="smartInsightsMonthLabel"></span>
+        </div>
+        <div id="smartInsightsBody" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+      </div>
+
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs">
           <h3 class="text-sm font-black text-slate-900 mb-3">توزيع المصروفات حسب التصنيف</h3>
@@ -345,6 +416,22 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="wealthAssetsBreakdown"></div>
+      </div>
+
+      <!-- تطور الثروة والتوقعات (Net Worth Timeline) -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-2xs space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-black text-slate-900 flex items-center gap-2">
+              <i data-lucide="trending-up" class="w-5 h-5 text-emerald-600"></i> تطور صافي الثروة والتوقع المستقبلي
+            </h3>
+            <p class="text-xs text-slate-500" id="netWorthForecastSubtitle">نمو ثروتك الفعلي خلال آخر 6 شهور وتوقع الـ 12 شهر القادمة</p>
+          </div>
+          <span class="text-xs font-black bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-xl sensitive-num" id="netWorth1YearTarget">توقع بعد سنة: 0</span>
+        </div>
+        <div class="h-64 relative">
+          <canvas id="netWorthTimelineChart"></canvas>
+        </div>
       </div>
 
       <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-2xs">
@@ -1064,6 +1151,24 @@
     </div>
   </div>
 
+  <!-- 8. نافذة التقرير الشهري القابل للطباعة PDF -->
+  <div id="monthlyPdfModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-3xl w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3 no-print">
+        <h3 class="text-base font-black text-slate-900 flex items-center gap-2">
+          <i data-lucide="file-text" class="w-5 h-5 text-indigo-600"></i> التقرير المالي الشهري (PDF)
+        </h3>
+        <div class="flex items-center gap-2">
+          <button onclick="window.print()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-4 py-2 rounded-xl flex items-center gap-1.5">
+            <i data-lucide="printer" class="w-4 h-4"></i> طباعة / حفظ PDF
+          </button>
+          <button onclick="closeModal('monthlyPdfModal')" class="text-slate-400 hover:text-slate-700 p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+      </div>
+      <div id="pdfPrintArea" class="space-y-4 text-slate-900"></div>
+    </div>
+  </div>
+
   <!-- إشعار Toast -->
   <div id="toastNotification" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-xs font-extrabold px-5 py-3 rounded-2xl shadow-xl"></div>
 
@@ -1122,6 +1227,35 @@
         ? 'py-2 rounded-xl text-xs font-extrabold bg-white text-emerald-700 shadow-2xs'
         : 'py-2 rounded-xl text-xs font-extrabold text-slate-600';
       document.getElementById('authSubmitBtn').textContent = mode === 'login' ? 'دخول إلى حسابي' : 'إنشاء حساب جديد';
+    }
+
+    async function handleForgotPassword() {
+      const email = document.getElementById('authEmail').value.trim();
+      const errBox = document.getElementById('authErrorMsg');
+      const ERR_CLS = 'text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-2.5';
+      const INFO_CLS = 'text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl p-2.5';
+
+      if (!firebaseReady || !fbAuth) {
+        errBox.textContent = 'تأكد من إعدادات Firebase أولاً.';
+        errBox.className = ERR_CLS;
+        return;
+      }
+      if (!email) {
+        errBox.textContent = 'اكتب بريدك الإلكتروني في الخانة بالأعلى أولاً ثم اضغط «نسيت كلمة المرور؟».';
+        errBox.className = ERR_CLS;
+        document.getElementById('authEmail').focus();
+        return;
+      }
+      try {
+        await fbAuth.sendPasswordResetEmail(email);
+        errBox.textContent = `تم إرسال رابط تغيير كلمة المرور إلى ${email}. افتح بريدك (وتحقق من Spam) لتعيين كلمة مرور جديدة.`;
+        errBox.className = INFO_CLS;
+      } catch (err) {
+        errBox.textContent = err.code === 'auth/user-not-found'
+          ? 'لا يوجد حساب مسجل بهذا البريد الإلكتروني.'
+          : (err.message || 'تعذر إرسال رابط استعادة كلمة المرور.');
+        errBox.className = ERR_CLS;
+      }
     }
 
     async function handleAuthSubmit(e) {
@@ -1696,7 +1830,7 @@
             </div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <span class="text-xs sm:text-sm font-black ${isExp || isNegSav ? 'text-rose-600' : isInc ? 'text-emerald-700' : 'text-indigo-700'}">
+            <span class="text-xs sm:text-sm font-black sensitive-num ${isExp || isNegSav ? 'text-rose-600' : isInc ? 'text-emerald-700' : 'text-indigo-700'}">
               ${isExp ? '-' : (Number(tx.amount) >= 0 ? '+' : '')}${formatMoney(tx.amount, tx.currency || 'SAR')}
             </span>
             <button onclick="openTransactionModal('${tx.type}', '${tx.id}')" class="p-1.5 text-slate-500 hover:text-indigo-600"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
@@ -2840,9 +2974,12 @@
       document.getElementById('inpGoldSAR21').value = gp.SAR?.[21] || 302;
       document.getElementById('inpGoldSAR18').value = gp.SAR?.[18] || 259;
 
+      renderSmartInsights(selectedMonth, expenses, catSpent, monthSav, income);
       renderTransactionsTab();
       renderReminders();
       drawCharts(catSpent);
+      drawNetWorthTimeline(grandWealthDisp);
+      applyPrivacyModeUI();
       lucide.createIcons();
     }
 
@@ -2980,6 +3117,350 @@
       document.getElementById('transactionsFullList').innerHTML = list.length
         ? list.map(renderTxRow).join('')
         : `<p class="text-xs text-slate-400 text-center py-6">لا توجد حركات مطابقة في هذه الفترة.</p>`;
+    }
+
+    // ================= وضع الخصوصية (Privacy Eye Mode) =================
+    let privacyMode = localStorage.getItem('masroofy_privacy_mode') === 'true';
+
+    function applyPrivacyModeUI() {
+      document.body.classList.toggle('privacy-mode', privacyMode);
+      const icon = document.getElementById('privacyEyeIcon');
+      const label = document.getElementById('privacyToggleLabel');
+      const btn = document.getElementById('privacyToggleBtn');
+      if (icon) icon.setAttribute('data-lucide', privacyMode ? 'eye-off' : 'eye');
+      if (label) label.textContent = privacyMode ? 'إظهار' : 'إخفاء';
+      if (btn) {
+        btn.className = privacyMode
+          ? 'bg-slate-900 hover:bg-slate-800 border border-slate-900 rounded-xl px-2.5 py-1.5 text-xs font-extrabold text-white flex items-center gap-1.5'
+          : 'bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-extrabold text-slate-700 flex items-center gap-1.5';
+      }
+      lucide.createIcons();
+    }
+
+    function togglePrivacyMode() {
+      privacyMode = !privacyMode;
+      localStorage.setItem('masroofy_privacy_mode', privacyMode ? 'true' : 'false');
+      applyPrivacyModeUI();
+      showToast(privacyMode ? 'تم تفعيل وضع الخصوصية وإخفاء الأرقام' : 'تم إظهار الأرقام');
+    }
+
+    // ================= المقارنة الذكية بين الشهور (Smart Insights) =================
+    function renderSmartInsights(curMonth, curExpenses, curCatSpent, curSavings, curIncome) {
+      const body = document.getElementById('smartInsightsBody');
+      const label = document.getElementById('smartInsightsMonthLabel');
+      if (!body) return;
+
+      const [y, m] = curMonth.split('-').map(Number);
+      const prevDate = new Date(y, m - 2, 1);
+      const prevMonth = `${prevDate.getFullYear()}-${String(prevDate.getMonth() + 1).padStart(2, '0')}`;
+      if (label) label.textContent = `${curMonth} مقارنة بـ ${prevMonth}`;
+
+      const disp = appState.currency;
+      let prevExpenses = 0, prevSavings = 0;
+      const prevCatSpent = {};
+      CATEGORIES.forEach(c => prevCatSpent[c.id] = 0);
+
+      (appState.transactions || []).forEach(t => {
+        if (!t.date || !t.date.startsWith(prevMonth)) return;
+        const amt = convertAmount(t.amount, t.currency || 'SAR', disp);
+        if (t.type === 'expense') {
+          prevExpenses += amt;
+          prevCatSpent[t.category || 'other'] = (prevCatSpent[t.category || 'other'] || 0) + amt;
+        } else if (t.type === 'savings' && Number(t.amount) > 0) {
+          prevSavings += amt;
+        }
+      });
+
+      const cards = [];
+
+      // 1. مقارنة إجمالي الصرف
+      if (prevExpenses === 0 && curExpenses === 0) {
+        cards.push(`
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs">
+            <span class="font-extrabold text-slate-700 block mb-1">📊 إجمالي المصروفات</span>
+            <p class="text-slate-500">لا توجد مصروفات مسجلة في الشهرين للمقارنة بعد.</p>
+          </div>
+        `);
+      } else if (prevExpenses === 0) {
+        cards.push(`
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs">
+            <span class="font-extrabold text-slate-700 block mb-1">📊 إجمالي المصروفات</span>
+            <p class="text-slate-600">صرفت هذا الشهر <strong class="sensitive-num">${formatMoney(curExpenses, disp)}</strong> (لا توجد بيانات مسجلة للشهر السابق).</p>
+          </div>
+        `);
+      } else {
+        const diff = curExpenses - prevExpenses;
+        const pct = Math.round((Math.abs(diff) / prevExpenses) * 100);
+        const decreased = diff <= 0;
+        cards.push(`
+          <div class="${decreased ? 'bg-emerald-50/70 border-emerald-200' : 'bg-rose-50/70 border-rose-200'} border rounded-xl p-3 text-xs">
+            <span class="font-extrabold ${decreased ? 'text-emerald-900' : 'text-rose-900'} block mb-1">${decreased ? '📉 وفّرت في الصرف!' : '📈 زيادة في الصرف'}</span>
+            <p class="text-slate-700">إجمالي مصروفاتك ${decreased ? 'قلّ' : 'زاد'} بنسبة <strong>${pct}%</strong> (<span class="sensitive-num font-bold">${formatMoney(Math.abs(diff), disp)}</span>) عن الشهر اللي فات.</p>
+          </div>
+        `);
+      }
+
+      // 2. أكثر تصنيف تغيراً
+      let bestDrop = null, worstRise = null;
+      CATEGORIES.forEach(c => {
+        const curV = curCatSpent[c.id] || 0;
+        const prevV = prevCatSpent[c.id] || 0;
+        const diff = curV - prevV;
+        if (prevV > 0 && diff < 0 && (!bestDrop || diff < bestDrop.diff)) {
+          bestDrop = { name: c.name, diff, pct: Math.round((Math.abs(diff) / prevV) * 100) };
+        }
+        if (diff > 0 && (!worstRise || diff > worstRise.diff)) {
+          worstRise = { name: c.name, diff, pct: prevV > 0 ? Math.round((diff / prevV) * 100) : 100 };
+        }
+      });
+
+      if (bestDrop) {
+        cards.push(`
+          <div class="bg-sky-50/70 border border-sky-200 rounded-xl p-3 text-xs">
+            <span class="font-extrabold text-sky-900 block mb-1">👏 أفضل تحكم: ${bestDrop.name}</span>
+            <p class="text-slate-700">صرفك في <strong>${bestDrop.name}</strong> قل بنسبة <strong>${bestDrop.pct}%</strong> (توفير <span class="sensitive-num font-bold">${formatMoney(Math.abs(bestDrop.diff), disp)}</span>).</p>
+          </div>
+        `);
+      } else {
+        cards.push(`
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs">
+            <span class="font-extrabold text-slate-700 block mb-1">💡 نصيحة الميزانية</span>
+            <p class="text-slate-600">سجل مصروفاتك أولاً بأول لمتابعة التصنيفات الأكثر توفيراً كل شهر.</p>
+          </div>
+        `);
+      }
+
+      if (worstRise) {
+        cards.push(`
+          <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3 text-xs">
+            <span class="font-extrabold text-amber-900 block mb-1">🔍 أعلى زيادة: ${worstRise.name}</span>
+            <p class="text-slate-700">صرفك في <strong>${worstRise.name}</strong> زاد بـ <span class="sensitive-num font-bold">${formatMoney(worstRise.diff, disp)}</span> مقارنة بالشهر الماضي.</p>
+          </div>
+        `);
+      } else {
+        const savRate = curIncome > 0 ? Math.round((curSavings / curIncome) * 100) : 0;
+        cards.push(`
+          <div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3 text-xs">
+            <span class="font-extrabold text-indigo-900 block mb-1">🎯 معدل الادخار</span>
+            <p class="text-slate-700">ادخرت <strong>${savRate}%</strong> من دخلك هذا الشهر (<span class="sensitive-num font-bold">${formatMoney(curSavings, disp)}</span>).</p>
+          </div>
+        `);
+      }
+
+      body.innerHTML = cards.join('');
+    }
+
+    // ================= تطور الثروة والتوقعات (Net Worth Timeline) =================
+    let netWorthChart = null;
+
+    function drawNetWorthTimeline(currentWealthDisp) {
+      const canvas = document.getElementById('netWorthTimelineChart');
+      if (!canvas || typeof Chart === 'undefined') return;
+
+      const disp = appState.currency;
+      const now = new Date();
+      const labels = [];
+      const actualData = [];
+      const forecastData = [];
+
+      // حساب التغيرات الشهرية لصافي الكاش من الحركات
+      const monthlyNetCash = {};
+      (appState.transactions || []).forEach(t => {
+        if (!t.date) return;
+        const m = t.date.slice(0, 7);
+        const amt = convertAmount(t.amount, t.currency || 'SAR', disp);
+        if (t.type === 'savings') {
+          monthlyNetCash[m] = (monthlyNetCash[m] || 0) + amt;
+        }
+      });
+
+      // آخر 6 شهور (بما فيها الشهر الحالي) بالرجوع للخلف من الثروة الحالية
+      const pastMonths = [];
+      for (let i = 5; i >= 0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        pastMonths.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
+      }
+
+      // حساب الثروة التقريبية لكل شهر سابق بطرح صافي ادخار الشهور اللاحقة
+      let runningWealth = currentWealthDisp;
+      const pastValuesReversed = [];
+      for (let i = pastMonths.length - 1; i >= 0; i--) {
+        pastValuesReversed.push(Math.round(runningWealth));
+        const mKey = pastMonths[i];
+        runningWealth -= (monthlyNetCash[mKey] || 0);
+      }
+      const pastValues = pastValuesReversed.reverse();
+
+      // حساب متوسط الادخار الشهري للتوقع (أو استخدام هدف الادخار الشهري)
+      const recentSavingsValues = pastMonths.map(m => monthlyNetCash[m] || 0).filter(v => v > 0);
+      const avgMonthlyGrowth = recentSavingsValues.length > 0
+        ? recentSavingsValues.reduce((a, b) => a + b, 0) / recentSavingsValues.length
+        : convertAmount(appState.savingsTargetSAR || 3500, 'SAR', disp);
+
+      // بناء التسميات: 6 شهور ماضية/حالية + 6 نقاط مستقبلية (كل شهرين أو 12 شهر)
+      pastMonths.forEach((m, idx) => {
+        labels.push(m);
+        actualData.push(pastValues[idx]);
+        forecastData.push(idx === pastMonths.length - 1 ? pastValues[idx] : null);
+      });
+
+      let projected = currentWealthDisp;
+      for (let f = 1; f <= 12; f++) {
+        const fd = new Date(now.getFullYear(), now.getMonth() + f, 1);
+        const fLabel = `${fd.getFullYear()}-${String(fd.getMonth() + 1).padStart(2, '0')}`;
+        projected += avgMonthlyGrowth;
+        if (f % 2 === 0 || f === 12) {
+          labels.push(fLabel);
+          actualData.push(null);
+          forecastData.push(Math.round(projected));
+        }
+      }
+
+      const target1YEl = document.getElementById('netWorth1YearTarget');
+      if (target1YEl) target1YEl.textContent = `توقع بعد سنة: ${formatMoney(Math.round(projected), disp)}`;
+
+      const subEl = document.getElementById('netWorthForecastSubtitle');
+      if (subEl) subEl.textContent = `بمعدل نمو شهري تقديري ${formatMoney(Math.round(avgMonthlyGrowth), disp)} (خلال 12 شهر قادمة)`;
+
+      if (netWorthChart) netWorthChart.destroy();
+      netWorthChart = new Chart(canvas, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'صافي الثروة الفعلي',
+              data: actualData,
+              borderColor: '#059669',
+              backgroundColor: 'rgba(5, 150, 105, 0.12)',
+              fill: true,
+              tension: 0.35,
+              borderWidth: 3,
+              pointRadius: 4
+            },
+            {
+              label: 'التوقع المستقبلي',
+              data: forecastData,
+              borderColor: '#6366f1',
+              borderDash: [6, 6],
+              tension: 0.35,
+              borderWidth: 2.5,
+              pointRadius: 3
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom', labels: { font: { family: 'Cairo', size: 11 } } }
+          },
+          scales: {
+            y: { ticks: { font: { family: 'Cairo', size: 10 } } },
+            x: { ticks: { font: { family: 'Cairo', size: 10 } } }
+          }
+        }
+      });
+    }
+
+    // ================= التقرير الشهري القابل للطباعة PDF =================
+    function openMonthlyPdfModal() {
+      const disp = appState.currency;
+      const m = selectedMonth;
+      let income = 0, expenses = 0, savings = 0;
+      const catSpent = {};
+      CATEGORIES.forEach(c => catSpent[c.id] = 0);
+
+      const mTxs = (appState.transactions || []).filter(t => t.date && t.date.startsWith(m));
+      mTxs.forEach(t => {
+        const amt = convertAmount(t.amount, t.currency || 'SAR', disp);
+        if (t.type === 'income') income += amt;
+        else if (t.type === 'expense') {
+          expenses += amt;
+          catSpent[t.category || 'other'] = (catSpent[t.category || 'other'] || 0) + amt;
+        } else if (t.type === 'savings' && Number(t.amount) > 0) {
+          savings += amt;
+        }
+      });
+
+      const v = getVaultBalances();
+      const vaultDisp = convertAmount(v.sar, 'SAR', disp) + convertAmount(v.egp, 'EGP', disp);
+      const assetsOwnedDisp = (appState.assets || []).reduce((s, a) => s + convertAmount(getAssetOwnedVal(a), a.currency, disp), 0);
+      const grandWealth = vaultDisp + assetsOwnedDisp;
+
+      const catRows = CATEGORIES.map(c => {
+        const spent = catSpent[c.id] || 0;
+        const budget = convertAmount(appState.budgetsSAR[c.id] || 0, 'SAR', disp);
+        const pct = budget > 0 ? Math.round((spent / budget) * 100) : 0;
+        return `
+          <tr>
+            <td class="p-2 font-bold">${c.name}</td>
+            <td class="p-2 font-black">${formatMoney(spent, disp)}</td>
+            <td class="p-2 text-slate-500">${formatMoney(budget, disp)}</td>
+            <td class="p-2 font-extrabold">${pct}%</td>
+          </tr>
+        `;
+      }).join('');
+
+      const txRows = mTxs.slice(0, 25).map(t => `
+        <tr>
+          <td class="p-2 text-slate-600">${t.date}</td>
+          <td class="p-2 font-bold">${t.note || '-'}</td>
+          <td class="p-2">${t.type === 'expense' ? 'مصروف' : t.type === 'income' ? 'دخل' : 'ادخار'}</td>
+          <td class="p-2 font-black">${formatMoney(t.amount, t.currency || 'SAR')}</td>
+        </tr>
+      `).join('') || `<tr><td colspan="4" class="p-4 text-center text-slate-400">لا توجد حركات في هذا الشهر</td></tr>`;
+
+      document.getElementById('pdfPrintArea').innerHTML = `
+        <div class="border-b-2 border-emerald-600 pb-3 flex items-center justify-between">
+          <div>
+            <h2 class="text-xl font-black text-emerald-800">التقرير المالي الشهري — مصروفي</h2>
+            <p class="text-xs text-slate-500">الفترة: <strong>${m}</strong> • العملة: <strong>${disp}</strong> • الحساب: ${currentUser?.email || ''}</p>
+          </div>
+          <div class="text-left text-xs text-slate-400">تاريخ الطباعة: ${new Date().toISOString().slice(0, 10)}</div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+            <span class="text-[11px] text-slate-500 block">إجمالي الدخل</span>
+            <strong class="text-base font-black text-emerald-700">${formatMoney(income, disp)}</strong>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+            <span class="text-[11px] text-slate-500 block">إجمالي المصروفات</span>
+            <strong class="text-base font-black text-rose-600">${formatMoney(expenses, disp)}</strong>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+            <span class="text-[11px] text-slate-500 block">مدخرات الشهر</span>
+            <strong class="text-base font-black text-indigo-700">${formatMoney(savings, disp)}</strong>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+            <span class="text-[11px] text-emerald-800 block">صافي الثروة الكلية</span>
+            <strong class="text-base font-black text-emerald-950">${formatMoney(grandWealth, disp)}</strong>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <h4 class="text-sm font-black text-slate-800">ملخص المصروفات حسب التصنيف</h4>
+          <table class="w-full text-xs text-right border border-slate-200 rounded-xl overflow-hidden">
+            <thead class="bg-slate-100 text-slate-700 font-extrabold">
+              <tr><th class="p-2">التصنيف</th><th class="p-2">المصروف</th><th class="p-2">الميزانية</th><th class="p-2">النسبة</th></tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">${catRows}</tbody>
+          </table>
+        </div>
+
+        <div class="space-y-2">
+          <h4 class="text-sm font-black text-slate-800">حركات الشهر (${mTxs.length} حركة)</h4>
+          <table class="w-full text-xs text-right border border-slate-200 rounded-xl overflow-hidden">
+            <thead class="bg-slate-100 text-slate-700 font-extrabold">
+              <tr><th class="p-2">التاريخ</th><th class="p-2">البيان</th><th class="p-2">النوع</th><th class="p-2">المبلغ</th></tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">${txRows}</tbody>
+          </table>
+        </div>
+      `;
+      openModal('monthlyPdfModal');
+      lucide.createIcons();
     }
 
     function drawCharts(catSpent) {
