@@ -55,9 +55,9 @@
 
     /* وضع الخصوصية (Privacy Eye Mode) */
     body.privacy-mode .sensitive-num {
-      filter: blur(7px);
-      user-select: none;
-      pointer-events: none;
+      filter: blur(8px) !important;
+      user-select: none !important;
+      pointer-events: none !important;
       transition: filter 0.2s ease;
     }
     body.privacy-mode canvas {
@@ -166,7 +166,7 @@
       <div class="flex items-center gap-2 flex-wrap">
         <button type="button" id="privacyToggleBtn" onclick="togglePrivacyMode()" title="إخفاء / إظهار الأرقام"
           class="bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-extrabold text-slate-700 flex items-center gap-1.5">
-          <i data-lucide="eye" id="privacyEyeIcon" class="w-4 h-4 text-slate-700"></i>
+          <span id="privacyEyeWrap" class="inline-flex items-center"><i data-lucide="eye" class="w-4 h-4"></i></span>
           <span class="hidden sm:inline" id="privacyToggleLabel">إخفاء</span>
         </button>
 
@@ -232,8 +232,8 @@
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div class="space-y-1">
             <span class="inline-block text-xs font-extrabold bg-white/15 px-3 py-1 rounded-full">الرصيد المتاح للصرف هذا الشهر</span>
-            <div class="text-3xl sm:text-4xl font-black tracking-tight pt-1" id="dashAvailableBalance">0 SAR</div>
-            <p class="text-xs text-emerald-100 font-semibold" id="dashWealthLine">صافي الثروة الكلية (الكاش + حصتك في الأصول): 0 SAR</p>
+            <div class="text-3xl sm:text-4xl font-black tracking-tight pt-1 sensitive-num" id="dashAvailableBalance">0 SAR</div>
+            <p class="text-xs text-emerald-100 font-semibold sensitive-num" id="dashWealthLine">صافي الثروة الكلية (الكاش + حصتك في الأصول): 0 SAR</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <button onclick="openTransactionModal('expense')" class="bg-white text-emerald-800 hover:bg-emerald-50 font-extrabold text-xs px-4 py-3 rounded-2xl flex items-center gap-1.5 shadow-sm">
@@ -255,8 +255,8 @@
             <span>إجمالي الدخل</span>
             <i data-lucide="arrow-down-left" class="w-4 h-4 text-emerald-600"></i>
           </div>
-          <div class="text-lg sm:text-xl font-black text-slate-900" id="dashTotalIncome">0</div>
-          <div class="text-[11px] text-slate-400 mt-1" id="dashSalaryHint">الراتب الأساسي: 7,500 SAR</div>
+          <div class="text-lg sm:text-xl font-black text-slate-900 sensitive-num" id="dashTotalIncome">0</div>
+          <div class="text-[11px] text-slate-400 mt-1 sensitive-num" id="dashSalaryHint">الراتب الأساسي: 7,500 SAR</div>
         </div>
 
         <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs">
@@ -264,8 +264,8 @@
             <span>إجمالي المصروفات</span>
             <i data-lucide="arrow-up-right" class="w-4 h-4 text-rose-600"></i>
           </div>
-          <div class="text-lg sm:text-xl font-black text-rose-600" id="dashTotalExpenses">0</div>
-          <div class="text-[11px] text-slate-400 mt-1" id="dashCommitmentsHint">الالتزامات الشهرية: 0</div>
+          <div class="text-lg sm:text-xl font-black text-rose-600 sensitive-num" id="dashTotalExpenses">0</div>
+          <div class="text-[11px] text-slate-400 mt-1 sensitive-num" id="dashCommitmentsHint">الالتزامات الشهرية: 0</div>
         </div>
 
         <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs">
@@ -273,7 +273,7 @@
             <span>مدخرات الشهر</span>
             <i data-lucide="piggy-bank" class="w-4 h-4 text-teal-600"></i>
           </div>
-          <div class="text-lg sm:text-xl font-black text-teal-700" id="dashMonthSavings">0</div>
+          <div class="text-lg sm:text-xl font-black text-teal-700 sensitive-num" id="dashMonthSavings">0</div>
           <div class="text-[11px] text-slate-400 mt-1" id="dashSavingsRateHint">نسبة الادخار: 0%</div>
         </div>
 
@@ -282,7 +282,7 @@
             <span>خزنة المدخرات (الكاش)</span>
             <i data-lucide="vault" class="w-4 h-4 text-indigo-600"></i>
           </div>
-          <div class="text-lg sm:text-xl font-black text-indigo-700" id="dashVaultTotal">0</div>
+          <div class="text-lg sm:text-xl font-black text-indigo-700 sensitive-num" id="dashVaultTotal">0</div>
           <button onclick="showEquivalentInEGPModal()" class="text-[11px] font-extrabold text-indigo-600 hover:underline mt-1">
             اعرف تساوي كام بالمصري ←
           </button>
@@ -293,7 +293,7 @@
         <div class="flex items-center justify-between mb-2">
           <div>
             <h3 class="text-sm font-black text-slate-900">التقدم نحو هدف الادخار الشهري</h3>
-            <p class="text-xs text-slate-500" id="dashSavingsProgressText">المدخر: 0 | الهدف: 0</p>
+            <p class="text-xs text-slate-500 sensitive-num" id="dashSavingsProgressText">المدخر: 0 | الهدف: 0</p>
           </div>
           <span class="text-sm font-black px-3 py-1 rounded-xl" id="dashSavingsPercent">0%</span>
         </div>
@@ -353,8 +353,8 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <span class="text-xs font-extrabold bg-white/10 px-3 py-1 rounded-full text-emerald-300">صافي الثروة الكلية (الكاش + حصتك في الأصول)</span>
-            <div class="text-3xl sm:text-4xl font-black text-white mt-2" id="wealthGrandTotalDisp">0 SAR</div>
-            <p class="text-xs text-slate-300 mt-1" id="wealthGrandTotalEGP">المعادل الإجمالي بالمصري: 0 EGP</p>
+            <div class="text-3xl sm:text-4xl font-black text-white mt-2 sensitive-num" id="wealthGrandTotalDisp">0 SAR</div>
+            <p class="text-xs text-slate-300 mt-1 sensitive-num" id="wealthGrandTotalEGP">المعادل الإجمالي بالمصري: 0 EGP</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <button onclick="showEquivalentInEGPModal()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold px-4 py-2.5 rounded-xl flex items-center gap-1.5">
@@ -368,8 +368,8 @@
 
         <div class="space-y-1.5 pt-2 border-t border-white/10">
           <div class="flex justify-between text-[11px] font-bold text-slate-300">
-            <span id="wealthCashPctLabel">الكاش: 0%</span>
-            <span id="wealthAssetsPctLabel">الأصول المملوكة: 0%</span>
+            <span id="wealthCashPctLabel" class="sensitive-num">الكاش: 0%</span>
+            <span id="wealthAssetsPctLabel" class="sensitive-num">الأصول المملوكة: 0%</span>
           </div>
           <div class="w-full h-3 bg-white/10 rounded-full overflow-hidden flex">
             <div id="wealthCashBar" class="h-full bg-emerald-400 transition-all duration-500" style="width: 50%"></div>
@@ -390,18 +390,18 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4" id="savingsSARCard">
             <span class="text-xs font-extrabold text-emerald-800">خزنة الريال السعودي (SAR)</span>
-            <div class="text-2xl font-black text-emerald-950 mt-1" id="savingsSARBox">0 SAR</div>
-            <p class="text-xs text-emerald-700 mt-1" id="savingsSARToEGP">تعادل بالمصري: 0 EGP</p>
+            <div class="text-2xl font-black text-emerald-950 mt-1 sensitive-num" id="savingsSARBox">0 SAR</div>
+            <p class="text-xs text-emerald-700 mt-1 sensitive-num" id="savingsSARToEGP">تعادل بالمصري: 0 EGP</p>
           </div>
           <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4" id="savingsEGPCard">
             <span class="text-xs font-extrabold text-amber-800">خزنة الجنيه المصري (EGP)</span>
-            <div class="text-2xl font-black text-amber-950 mt-1" id="savingsEGPBox">0 EGP</div>
-            <p class="text-xs text-amber-700 mt-1" id="savingsEGPToSAR">تعادل بالسعودي: 0 SAR</p>
+            <div class="text-2xl font-black text-amber-950 mt-1 sensitive-num" id="savingsEGPBox">0 EGP</div>
+            <p class="text-xs text-amber-700 mt-1 sensitive-num" id="savingsEGPToSAR">تعادل بالسعودي: 0 SAR</p>
           </div>
           <div class="bg-slate-900 text-white rounded-2xl p-4 flex flex-col justify-center">
             <span class="text-xs text-slate-300">صافي الكاش المجمع</span>
-            <div class="text-2xl font-black text-emerald-400 mt-1" id="savingsCombinedEGPBox">0 EGP</div>
-            <p class="text-[11px] text-slate-400 mt-1" id="savingsCombinedSARBox">أو 0 SAR</p>
+            <div class="text-2xl font-black text-emerald-400 mt-1 sensitive-num" id="savingsCombinedEGPBox">0 EGP</div>
+            <p class="text-[11px] text-slate-400 mt-1 sensitive-num" id="savingsCombinedSARBox">أو 0 SAR</p>
           </div>
         </div>
       </div>
@@ -466,7 +466,7 @@
           <h3 class="text-sm font-black text-amber-950 flex items-center gap-2">
             <i data-lucide="coins" class="w-4 h-4 text-amber-600"></i> ملخص محفظة الذهب والأرباح
           </h3>
-          <span class="text-[11px] font-bold text-amber-800" id="goldTotalWeightBadge">0 جم</span>
+          <span class="text-[11px] font-bold text-amber-800 sensitive-num" id="goldTotalWeightBadge">0 جم</span>
         </div>
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3" id="goldStatsGrid"></div>
       </div>
@@ -532,15 +532,15 @@
         <div class="grid grid-cols-3 gap-2 sm:gap-3">
           <div class="bg-white/10 rounded-xl p-2.5">
             <span class="text-[10px] text-slate-300 block">إجمالي المصروفات</span>
-            <strong class="text-sm sm:text-base font-black text-rose-400" id="txSummaryExpenses">0</strong>
+            <strong class="text-sm sm:text-base font-black text-rose-400 sensitive-num" id="txSummaryExpenses">0</strong>
           </div>
           <div class="bg-white/10 rounded-xl p-2.5">
             <span class="text-[10px] text-slate-300 block">إجمالي الدخل</span>
-            <strong class="text-sm sm:text-base font-black text-emerald-400" id="txSummaryIncome">0</strong>
+            <strong class="text-sm sm:text-base font-black text-emerald-400 sensitive-num" id="txSummaryIncome">0</strong>
           </div>
           <div class="bg-white/10 rounded-xl p-2.5">
             <span class="text-[10px] text-slate-300 block">صافي الادخار</span>
-            <strong class="text-sm sm:text-base font-black text-indigo-300" id="txSummarySavings">0</strong>
+            <strong class="text-sm sm:text-base font-black text-indigo-300 sensitive-num" id="txSummarySavings">0</strong>
           </div>
         </div>
         <div id="txSummaryCategories" class="flex flex-wrap gap-1.5 pt-1"></div>
@@ -2749,9 +2749,9 @@
               <span class="text-xs font-extrabold text-slate-800">${g.title} (${list.length})</span>
               <i data-lucide="${g.icon}" class="w-4 h-4 text-${g.color}-600"></i>
             </div>
-            <div class="text-lg font-black text-slate-900">${formatMoney(mTotal, disp)}</div>
+            <div class="text-lg font-black text-slate-900 sensitive-num">${formatMoney(mTotal, disp)}</div>
             <div class="flex items-center justify-between mt-1">
-              <span class="text-[11px] text-slate-500">${sub}</span>
+              <span class="text-[11px] text-slate-500 sensitive-num">${sub}</span>
               <span class="text-[11px] font-extrabold text-emerald-700">التفاصيل ←</span>
             </div>
           </div>
@@ -2781,19 +2781,19 @@
         document.getElementById('goldStatsGrid').innerHTML = `
           <div class="bg-white rounded-xl p-3 border border-amber-200/70">
             <span class="text-[11px] text-slate-500 block">مجموع تكلفة الشراء</span>
-            <strong class="text-sm font-black text-slate-800">${formatMoney(totalBuyDisp, disp)}</strong>
+            <strong class="text-sm font-black text-slate-800 sensitive-num">${formatMoney(totalBuyDisp, disp)}</strong>
           </div>
           <div class="bg-white rounded-xl p-3 border border-amber-200/70">
             <span class="text-[11px] text-slate-500 block">القيمة الحالية بالسوق</span>
-            <strong class="text-sm font-black text-slate-900">${formatMoney(totalMarketDisp, disp)}</strong>
+            <strong class="text-sm font-black text-slate-900 sensitive-num">${formatMoney(totalMarketDisp, disp)}</strong>
           </div>
           <div class="bg-white rounded-xl p-3 border border-amber-200/70">
             <span class="text-[11px] text-slate-500 block">مجموع المبيعات (كاش)</span>
-            <strong class="text-sm font-black text-indigo-700">${formatMoney(totalSoldRevDisp, disp)}</strong>
+            <strong class="text-sm font-black text-indigo-700 sensitive-num">${formatMoney(totalSoldRevDisp, disp)}</strong>
           </div>
           <div class="bg-white rounded-xl p-3 border border-amber-200/70">
             <span class="text-[11px] text-slate-500 block">إجمالي المكسب / الخسارة</span>
-            <strong class="text-sm font-black ${isGain ? 'text-emerald-700' : 'text-rose-600'}">
+            <strong class="text-sm font-black sensitive-num ${isGain ? 'text-emerald-700' : 'text-rose-600'}">
               ${isGain ? '+' : ''}${formatMoney(totalNetPL, disp)}
             </strong>
           </div>
@@ -2868,22 +2868,22 @@
       document.getElementById('wealthAssetsBreakdown').innerHTML = `
         <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-4">
           <span class="text-xs font-extrabold text-amber-900">الذهب (بسعر السوق الحالي)</span>
-          <div class="text-xl font-black text-slate-900 mt-1">${formatMoney(goldOwnedDisp, disp)}</div>
+          <div class="text-xl font-black text-slate-900 mt-1 sensitive-num">${formatMoney(goldOwnedDisp, disp)}</div>
           <span class="text-[11px] text-amber-800">المعادل: ${formatMoney(convertAmount(goldOwnedDisp, disp, 'EGP'), 'EGP')}</span>
         </div>
         <div class="bg-indigo-50/70 border border-indigo-200 rounded-2xl p-4">
           <span class="text-xs font-extrabold text-indigo-900">العقارات (المدفوع فعلياً)</span>
-          <div class="text-xl font-black text-slate-900 mt-1">${formatMoney(reOwnedDisp, disp)}</div>
+          <div class="text-xl font-black text-slate-900 mt-1 sensitive-num">${formatMoney(reOwnedDisp, disp)}</div>
           <span class="text-[11px] text-indigo-800">المعادل: ${formatMoney(convertAmount(reOwnedDisp, disp, 'EGP'), 'EGP')}</span>
         </div>
         <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4">
           <span class="text-xs font-extrabold text-emerald-900">الأراضي (حسب نسبة حصتك)</span>
-          <div class="text-xl font-black text-slate-900 mt-1">${formatMoney(landOwnedDisp, disp)}</div>
+          <div class="text-xl font-black text-slate-900 mt-1 sensitive-num">${formatMoney(landOwnedDisp, disp)}</div>
           <span class="text-[11px] text-emerald-800">المعادل: ${formatMoney(convertAmount(landOwnedDisp, disp, 'EGP'), 'EGP')}</span>
         </div>
         <div class="bg-purple-50/70 border border-purple-200 rounded-2xl p-4">
           <span class="text-xs font-extrabold text-purple-900">أصول مخصصة (بورصة / أخرى)</span>
-          <div class="text-xl font-black text-slate-900 mt-1">${formatMoney(customOwnedDisp, disp)}</div>
+          <div class="text-xl font-black text-slate-900 mt-1 sensitive-num">${formatMoney(customOwnedDisp, disp)}</div>
           <span class="text-[11px] text-purple-800">المعادل: ${formatMoney(convertAmount(customOwnedDisp, disp, 'EGP'), 'EGP')}</span>
         </div>
       `;
@@ -2895,7 +2895,7 @@
         <div class="bg-white border border-slate-200 rounded-2xl p-4 flex items-center justify-between gap-2">
           <div>
             <h4 class="text-sm font-black text-slate-900">${c.name}</h4>
-            <span class="text-xs font-bold text-rose-600">${formatMoney(c.amount, c.currency || 'SAR')}</span>
+            <span class="text-xs font-bold text-rose-600 sensitive-num">${formatMoney(c.amount, c.currency || 'SAR')}</span>
           </div>
           <div class="flex gap-1.5">
             <button onclick="payCommitment('${c.id}')" class="bg-emerald-600 text-white text-xs font-extrabold px-3 py-1.5 rounded-xl">سداد</button>
@@ -2946,8 +2946,8 @@
             </div>
             <div class="flex items-center justify-between text-xs">
               <div>
-                <span class="block">المصروف: <strong>${formatMoney(sDisp, disp)}</strong></span>
-                <span class="text-[11px] ${rem >= 0 ? 'text-emerald-700' : 'text-rose-600'} font-bold">
+                <span class="block">المصروف: <strong class="sensitive-num">${formatMoney(sDisp, disp)}</strong></span>
+                <span class="text-[11px] ${rem >= 0 ? 'text-emerald-700' : 'text-rose-600'} font-bold sensitive-num">
                   ${rem >= 0 ? `متبقي للـ 100%: ${formatMoney(rem, disp)}` : `تجاوز بـ: ${formatMoney(Math.abs(rem), disp)}`}
                 </span>
               </div>
@@ -3109,7 +3109,7 @@
           .sort((a, b) => b[1] - a[1])
           .map(([cid, val]) => {
             const cObj = CATEGORIES.find(c => c.id === cid) || { name: 'أخرى' };
-            return `<span class="text-[10px] font-bold bg-white/10 text-slate-200 px-2.5 py-1 rounded-lg">${cObj.name}: ${formatMoney(val, disp)}</span>`;
+            return `<span class="text-[10px] font-bold bg-white/10 text-slate-200 px-2.5 py-1 rounded-lg">${cObj.name}: <span class="sensitive-num">${formatMoney(val, disp)}</span></span>`;
           }).join('');
         document.getElementById('txSummaryCategories').innerHTML = catChips;
       }
@@ -3124,10 +3124,12 @@
 
     function applyPrivacyModeUI() {
       document.body.classList.toggle('privacy-mode', privacyMode);
-      const icon = document.getElementById('privacyEyeIcon');
+      const wrap = document.getElementById('privacyEyeWrap');
       const label = document.getElementById('privacyToggleLabel');
       const btn = document.getElementById('privacyToggleBtn');
-      if (icon) icon.setAttribute('data-lucide', privacyMode ? 'eye-off' : 'eye');
+      if (wrap) {
+        wrap.innerHTML = `<i data-lucide="${privacyMode ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>`;
+      }
       if (label) label.textContent = privacyMode ? 'إظهار' : 'إخفاء';
       if (btn) {
         btn.className = privacyMode
